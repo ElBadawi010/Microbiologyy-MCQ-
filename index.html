@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immunology Module Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; position: relative; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        /* Explanation Box - Modified for Arabic */
+        .explanation-box { display: none; background: #e8f4f8; border-right: 5px solid var(--primary); padding: 15px; margin-top: 20px; text-align: right; direction: rtl; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Medical Exam</h3>
+        <p>30 Hard MCQs | Clinical Cases Included</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result for evaluation.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    const quizTitle = "Lecture 1: Immunity (Innate & Acquired)"; 
+
+    const mcqQuestions = [
+        {
+            question: "Which of the following best describes the primary goal of the immune system?",
+            options: ["To cause autoimmune diseases", "To prevent or limit infections by microorganisms", "To synthesize red blood cells", "To regulate body temperature only"],
+            correct: 1,
+            explanation: "الهدف الأساسي للـ Immune System هو إنه يمنع أو يحد من العدوى بالـ Microorganisms، ودي أول جملة في تعريف المناعة. [Page: 3]"
+        },
+        {
+            question: "How do Innate and Acquired immunity interact?",
+            options: ["They operate in total independence", "They inhibit each other's functions", "They communicate via cytokines and adhesion molecules", "Acquired immunity replaces innate immunity completely"],
+            correct: 2,
+            explanation: "النوعين مش شغالين في جزر منعزلة! دول بيشتغلوا مع بعض (Cooperate) وبيتواصلوا عن طريق الـ Cytokines والـ Adhesion molecules عشان يدوك أحسن حماية. [Page: 4]"
+        },
+        {
+            question: "Which of the following is considered a Mechanical Barrier in the First Line of Defense?",
+            options: ["Hydrolytic enzymes", "Acidic pH", "Intact skin & mucous membranes", "Complement proteins"],
+            correct: 2,
+            explanation: "ركز يا دكتور، الـ Mechanical barriers دي الحواجز الجسدية زي الجلد السليم (Intact skin) والأغشية المخاطية، أما الإنزيمات والـ pH دول Chemical barriers. [Page: 6]"
+        },
+        {
+            question: "A patient presents with a stomach infection. Which innate chemical barrier is likely compromised or overwhelmed?",
+            options: ["Sebaceous secretions", "Acidic pH of the stomach", "Lysozymes in tears", "Cilia in the respiratory tract"],
+            correct: 1,
+            explanation: "المعدة بتعتمد بشكل أساسي على الـ Acidic pH عشان تقتل البكتيريا، وده يعتبر Chemical barrier مهم جداً في الـ Portal of entry. [Page: 6]"
+        },
+        {
+            question: "How does Normal Microbiota contribute to the first line of defense?",
+            options: ["By phagocytosis of pathogens", "By competing for nutrients and producing inhibitory substances", "By producing antibodies", "By increasing body temperature"],
+            correct: 1,
+            explanation: "الـ Normal Microbiota بتشتغل بمبدأ 'الأرض دي بتاعتي'، فهي بتنافس البكتيريا الضارة على الأكل (Competition for nutrients) وبتطلع مواد تمنع نموهم. [Page: 6]"
+        },
+        {
+            question: "Where are Acute Phase Proteins like CRP and Fibrinogen synthesized?",
+            options: ["Bone Marrow", "Spleen", "Liver", "Thymus"],
+            correct: 2,
+            explanation: "الـ Acute Phase Proteins زي الـ CRP والـ Fibrinogen، المصنع الرئيسي بتاعهم هو الكبد (Liver). [Page: 7]"
+        },
+        {
+            question: "Which of the following is NOT a function of the Complement system mentioned in the lecture?",
+            options: ["Promoting inflammation", "Opsonization", "Lysis of bacteria", "Antibody production"],
+            correct: 3,
+            explanation: "الـ Complement بيعمل 3 حاجات: Inflammation و Opsonization و Lysis للبكتيريا، لكن إنتاج الـ Antibodies دي وظيفة الـ B-cells في الـ Acquired immunity. [Page: 7]"
+        },
+        {
+            question: "Identify the cell type that is classified as a Large Granular Lymphocyte and targets tumor cells:",
+            options: ["Neutrophil", "Dendritic Cell", "Natural Killer (NK) Cell", "Macrophage"],
+            correct: 2,
+            explanation: "الـ NK Cells هي اللي بتتوصف إنها Large Granular Lymphocytes وشغلانتها الأساسية تضرب الـ Tumor cells والـ Virus infected cells. [Page: 8]"
+        },
+        {
+            question: "CASE STUDY: A child falls and scrapes his knee. Within hours, the area becomes red and warm. What physiological process causes the 'Redness'?",
+            options: ["Vasoconstriction", "Vasodilation of nearby capillaries", "Decreased capillary permeability", "Apoptosis of skin cells"],
+            correct: 1,
+            explanation: "الاحمرار (Redness) بيحصل بسبب توسع الأوعية الدموية (Vasodilation) في منطقة الإصابة، وده جزء أساسي من الـ Inflammatory Response. [Page: 9]"
+        },
+        {
+            question: "Which set of cytokines is primarily pro-inflammatory?",
+            options: ["IL-10, TGF-beta", "IL-1, IL-6, IL-8, TNF-alpha", "IL-2, IL-4", "Interferons only"],
+            correct: 1,
+            explanation: "الـ Pro-inflammatory cytokines اللي بيولعوا الدنيا في الالتهاب هما IL-1 و IL-6 و IL-8 و TNF-alpha. [Page: 9]"
+        },
+        {
+            question: "Which statement accurately describes Innate Immunity?",
+            options: ["It requires days to weeks to activate", "It is specific to a particular pathogen", "It is non-specific and recognizes structures shared by groups of microorganisms", "It possesses immunological memory"],
+            correct: 2,
+            explanation: "الـ Innate immunity دي 'عمياء' (Non-specific)، بتضرب أي حاجة غريبة بتتعرف على مكونات عامة موجودة في مجموعات من الميكروبات، مش Pathogen محدد. [Page: 10]"
+        },
+        {
+            question: "Acquired Immunity is characterized by the action of which cells?",
+            options: ["Neutrophils and Macrophages", "Lymphocytes (B and T cells)", "Erythrocytes", "Platelets"],
+            correct: 1,
+            explanation: "الـ Acquired Immunity اللعيب الأساسي فيها هو الـ Lymphocytes، سواء كانت B cells (للأجسام المضادة) أو T cells. [Page: 11]"
+        },
+        {
+            question: "What is an 'Antigen'?",
+            options: ["A non-specific barrier", "A substance specifically recognized by the acquired immune system", "A type of antibiotic", "A cell that eats bacteria"],
+            correct: 1,
+            explanation: "الـ Antigen هو أي مادة بتقدر الـ Acquired immune system تتعرف عليها بشكل محدد (Specifically recognized) وتعمل ضدها استجابة. [Page: 11]"
+        },
+        {
+            question: "The Humoral arm of Acquired Immunity is mediated by:",
+            options: ["T cells releasing cytokines", "B cells producing antibodies", "NK cells releasing granules", "Macrophages phagocytosing bacteria"],
+            correct: 1,
+            explanation: "الـ Humoral immunity يعني مناعة سائلة، والمسؤول عنها هو الـ Antibodies اللي بتنتجها الـ B cells. [Page: 11]"
+        },
+        {
+            question: "Specificity in acquired immunity means reactions are directed against:",
+            options: ["Whole pathogens indiscriminately", "Specific parts of antigens called Epitopes", "All cells in the body", "Only viral particles"],
+            correct: 1,
+            explanation: "الـ Specificity معناها إن الـ Lymphocyte بتتعرف على حتة صغيرة ومحددة جداً في الـ Antigen اسمها الـ Epitope. [Page: 12]"
+        },
+        {
+            question: "What explains the ability of the immune system to respond to an enormous variety of different pathogens?",
+            options: ["Specificity", "Diversity", "Memory", "Self-regulation"],
+            correct: 1,
+            explanation: "القدرة إننا نواجه عدد مهول من الميكروبات المختلفة اسمها الـ Diversity، عشان عندنا عدد ضخم من الـ Lymphocytes المختلفة. [Page: 12]"
+        },
+        {
+            question: "CASE STUDY: A patient who had Chickenpox as a child is exposed to the virus again but does not get sick. This is due to:",
+            options: ["Innate Immunity", "Immunological Memory", "Self-tolerance", "Defective immune system"],
+            correct: 1,
+            explanation: "دي ظاهرة الـ Immunological Memory. خلايا الـ Memory cells عاشت من العدوى الأولى، ولما الفيروس رجع، عملت هجوم سريع وقوي (Rapid & Effective response). [Page: 12]"
+        },
+        {
+            question: "The concept of 'Self-tolerance' refers to:",
+            options: ["The ability to attack self-cells", "The lack of immune response to self-antigens", "The constant activation of the immune system", "The memory of past infections"],
+            correct: 1,
+            explanation: "الـ Self-tolerance يعني الجهاز المناعي 'متربي'، مبيضربش خلايا الجسم نفسه (Self-antigens)، ولو الخاصية دي باظت يحصل Autoimmune disease. [Page: 13]"
+        },
+        {
+            question: "What happens to lymphocytes that recognize self-antigens during development?",
+            options: ["They are cloned rapidly", "They are eliminated or inhibited", "They turn into memory cells", "They migrate to the skin"],
+            correct: 1,
+            explanation: "عشان نحافظ على الـ Self-tolerance، أي Lymphocyte 'مشاغب' بيتعرف على خلايا الجسم بيتم التخلص منه (Eliminated) بدري جداً وهو لسه بيتكون. [Page: 13]"
+        },
+        {
+            question: "Why is 'Self-regulation' important in the immune response?",
+            options: ["To prevent energy expenditure on unneeded responses", "To kill more bacteria", "To increase inflammation indefinitely", "To destroy memory cells"],
+            correct: 0,
+            explanation: "لازم الجهاز المناعي يفرمل نفسه (Down regulated) بعد ما يقضي على الميكروب عشان يوفر طاقة (Prevents energy being expended) وميدخلش في مشاكل. [Page: 13]"
+        },
+        {
+            question: "Lysozymes are found in which of the following?",
+            options: ["Tears and all body fluids", "Only in the stomach", "Inside the nucleus of cells", "On the skin surface only"],
+            correct: 0,
+            explanation: "الـ Lysozymes دي موجودة في كل سوائل الجسم (All body fluids) زي الدموع، وبتشتغل كـ Chemical barrier. [Page: 7]"
+        },
+        {
+            question: "Which of the following is a component of the Second Line of Defense?",
+            options: ["Intact Skin", "Phagocytes", "Mucous secretions", "Normal Microbiota"],
+            correct: 1,
+            explanation: "الجلد والمخاط دول First line، لكن لما الميكروب يعديهم، بيقابل الـ Second line اللي منه الـ Phagocytes (الخلايا الأكولة). [Page: 5]"
+        },
+        {
+            question: "Inflammatory barriers involve all the following EXCEPT:",
+            options: ["Vasodilation", "Increased capillary permeability", "Decreased Temperature", "Redness"],
+            correct: 2,
+            explanation: "الالتهاب بيتميز بارتفاع الحرارة (Increase Temperature) مش انخفاضها، مع احمرار وتوسع في الشعيرات الدموية. [Page: 9]"
+        },
+        {
+            question: "Which of the following cells act as Phagocytes?",
+            options: ["B cells", "PNL (Neutrophils), Mononuclear cells & Dendritic cells", "T cells", "Erythrocytes"],
+            correct: 1,
+            explanation: "الـ Phagocytes اللي بياكلوا الميكروبات هما: الـ Neutrophils (PNL)، والـ Monocytes، والـ Dendritic cells. [Page: 8]"
+        },
+        {
+            question: "Serum Amyloid A is classified as:",
+            options: ["A Cytokine", "An Acute Phase Protein", "A Mechanical Barrier", "An Antibody"],
+            correct: 1,
+            explanation: "الـ Serum Amyloid A ده واحد من الـ Acute Phase Proteins اللي بتتصنع في الكبد زي الـ CRP. [Page: 7]"
+        },
+        {
+            question: "T-cells are responsible for which arm of the immune system?",
+            options: ["Humoral immunity", "Cellular immunity", "Innate chemical barrier", "Phagocytosis only"],
+            correct: 1,
+            explanation: "الـ T-cells هي المسؤولة عن المناعة الخلوية (Cellular arm)، ودي بتخلصنا من الميكروبات بطرق مختلفة عن الأجسام المضادة. [Page: 11]"
+        },
+        {
+            question: "Which factor can modify both innate and acquired immunity?",
+            options: ["Genetic makeup", "Hair color", "Height", "Eye color"],
+            correct: 0,
+            explanation: "الجينات (Genetic makeup) والعرق (Race) والنوع (Species) دي عوامل بتأثر في كفاءة وقوة المناعة بنوعيها. [Page: 14]"
+        },
+        {
+            question: "If a mechanism acts specifically against ONE type of pathogen, it belongs to:",
+            options: ["Innate Immunity", "Acquired Immunity", "Mechanical Barriers", "Chemical Barriers"],
+            correct: 1,
+            explanation: "طالما فيه 'تخصص' (Specifically recognized) و Tailored response، يبقى ده أكيد Acquired Immunity. [Page: 10]"
+        },
+        {
+            question: "The blinking reflex is an example of:",
+            options: ["Chemical barrier", "Mechanical barrier", "Second line of defense", "Acquired immunity"],
+            correct: 1,
+            explanation: "الـ Blinking reflex (الرمش) والدموع دول حواجز ميكانيكية (Mechanical barriers) عند مدخل العين. [Page: 6]"
+        },
+        {
+            question: "Cytokines like IL-1 and TNF-alpha are crucial for:",
+            options: ["Stopping the immune response", "Initiating the inflammatory response", "Digesting food", "Transporting oxygen"],
+            correct: 1,
+            explanation: "الـ IL-1 والـ TNF-alpha دول Pro-inflammatory cytokines، يعني هما اللي بيبدأوا ويشعلوا عملية الالتهاب. [Page: 9]"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45;
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
